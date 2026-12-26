@@ -10,7 +10,7 @@ export async function load(extend=false){
  let events:Item[]=[],tasks:Item[]=[],ec=false,tc=false
  try{
   let rows=await CalendarEvent.getAll(new Date(start),new Date(midnight(now,31)))
-  if(extend&&rows.filter(e=>+e.endDate>+now).length<6){
+  if(extend&&rows.filter(e=>+e.endDate>+now).length<5){
    try{rows=await CalendarEvent.getAll(new Date(start),new Date(midnight(now,91)))}catch{}
   }
   events=rows.map(e=>({title:e.title||"未命名",t:+e.startDate,end:+e.endDate,all:e.isAllDay})).sort((a,b)=>a.t-b.t)

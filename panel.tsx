@@ -20,14 +20,14 @@ export function palette(theme:string,glass:boolean,white:boolean){
   muted:glass?color("#35404D","#E1E7F0"):color("#707075","#B6B6BA"),
   tile:glass?color("rgba(255,255,255,0.38)","rgba(0,0,0,0.26)"):color("#F4F4F5","#29292C"),
   red:color("#D9402A","#FF806B"),busy:color("#FFE5DF","#59312E"),
-  selectedBg:color("#E8E8EA","#414145")
+  selectedBg:color("#E8E8EA","#414145"), idleBar:glass?color("rgba(52,64,77,0.35)","rgba(235,241,248,0.35)"):color("#D1D1D6","#545458")
  }
 }
 const round=(cornerRadius:number)=>({type:"rect" as const,cornerRadius})
 const md=(d:Date)=>(d.getMonth()+1)+"/"+d.getDate()
 const time=(d:Date)=>[d.getHours(),d.getMinutes()].map(x=>String(x).padStart(2,"0")).join(":")
 export function panel(d:Data,size:number,todo:boolean,w:number,h:number,colors:ReturnType<typeof palette>,preview=false){
- const {ink,inverse,paper,muted,tile,red,busy,selectedBg}=colors
+ const {ink,inverse,paper,muted,tile,red,busy,selectedBg,idleBar}=colors
  const small=size===0,large=size===2
  const slot="agenda."+["systemSmall","systemMedium","systemLarge"][size]+"."+midnight(d.now)
  const source=preview&&!small?{...d,events:d.events.filter(e=>e.t<midnight(d.now,31))}:d
@@ -37,7 +37,7 @@ export function panel(d:Data,size:number,todo:boolean,w:number,h:number,colors:R
  const side=large?Math.min(41,Math.max(33,cell)):24
  const gap=large?9:5,top=large?25+side:side
  const width=small||large?W:(W-gap)/2,height=small?H:large?(H-top-2*gap)/2:H-top-gap
- const count=small?(h>=150?6:5):large?(height>=115?4:3):4
+ const count=small?5:large?(height>=115?4:3):4
  const inset=small?0:large?10:6,row=(height-2*inset)/(count+1)
  const f=Math.min(large?14:13,row*.71,width*.086)
  const remain=tasks.filter(r=>!r.done).length
@@ -51,7 +51,7 @@ export function panel(d:Data,size:number,todo:boolean,w:number,h:number,colors:R
    const face=<VStack spacing={large?1:2} frame={{width:cell,height:side}} background={bg} clipShape={round(large?8:6)}>
     {large?<Text font={9} foregroundStyle={active?inverse:muted}>{"日一二三四五六"[day.getDay()]}</Text>:null}
     <Text font={large?13:12} fontWeight={active?"bold":"medium"} foregroundStyle={large?(active?inverse:ink):t===today?red:ink}>{String(day.getDate())}</Text>
-    {!large?<Text font={1} frame={{width:4,height:4}} background={has?red:clear} clipShape={round(2)}> </Text>:null}
+    {!large?<Text font={1} frame={{width:day.getDate()<10?7:14,height:3}} background={has?red:idleBar} clipShape={round(1.5)}> </Text>:null}
    </VStack>
    return preview?face:<Button key={String(t)} buttonStyle="plain" intent={Choose({slot,date:selected===t?0:t})}>{face}</Button>
   })}</HStack>

@@ -5,11 +5,14 @@ export function task(r:Reminder):Item{
  const d=r.dueDate ?? (c?.year&&c.month&&c.day?new Date(c.year,c.month-1,c.day,c.hour??0,c.minute??0):null)
  return {id:r.identifier,title:r.title||"未命名",t:d?.getTime()||0,all:c?.hour==null,done:r.isCompleted,completed:r.completionDate?.getTime()||0}
 }
-export async function load(){
+export async function load(extend=false){
  const now=new Date(),start=midnight(now,-3)
  let events:Item[]=[],tasks:Item[]=[],ec=false,tc=false
  try{
-  const rows=await CalendarEvent.getAll(new Date(start),new Date(midnight(now,31)))
+  let rows=await CalendarEvent.getAll(new Date(start),new Date(midnight(now,31)))
+  if(extend&&rows.filter(e=>+e.endDate>+now).length<6){
+   try{rows=await CalendarEvent.getAll(new Date(start),new Date(midnight(now,91)))}catch{}
+  }
   events=rows.map(e=>({title:e.title||"未命名",t:+e.startDate,end:+e.endDate,all:e.isAllDay})).sort((a,b)=>a.t-b.t)
  }catch{ec=true}
  try{
